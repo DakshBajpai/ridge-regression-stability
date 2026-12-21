@@ -1,9 +1,7 @@
 """Task 2 (Person 2): Coefficient vs. Prediction Sensitivity on Collinear Test Set."""
 import numpy as np
 import matplotlib.pyplot as plt
-from task1_setup import (
-    A_train, b_train, A_test, PERTURBATIONS, LAMBDAS, fit_path
-)
+from synthetic_data_setup import (A_train, b_train, A_test, PERTURBATIONS, LAMBDAS, fit_path)
 
 # 1. Base path and all 100 perturbed paths using Person 1's exact setup
 W_base = fit_path(A_train, b_train)                                         # (n_lam, 2)
