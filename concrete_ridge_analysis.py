@@ -2,7 +2,6 @@ import csv
 import math
 import random
 
-
 def load_concrete_csv(path):
     X = []
     y = []
@@ -16,7 +15,6 @@ def load_concrete_csv(path):
             X.append(vals[:-1])
             y.append(vals[-1])
     return X, y, header
-
 
 def split_data(X, y, seed=42, train_frac=0.6, val_frac=0.2):
     n = len(X)
@@ -34,7 +32,6 @@ def split_data(X, y, seed=42, train_frac=0.6, val_frac=0.2):
     take = lambda idxs: ([X[i] for i in idxs], [y[i] for i in idxs])
     return take(tr_idx), take(va_idx), take(te_idx)
 
-
 def fit_standardizer(X):
     p = len(X[0])
     n = len(X)
@@ -45,10 +42,8 @@ def fit_standardizer(X):
         stds.append(math.sqrt(var) if var > 1e-12 else 1.0)
     return means, stds
 
-
 def transform_X(X, means, stds):
     return [[(row[j] - means[j]) / stds[j] for j in range(len(means))] for row in X]
-
 
 def solve_linear(A, b):
     n = len(b)
@@ -67,7 +62,6 @@ def solve_linear(A, b):
                 for j in range(col, n + 1):
                     M[r][j] -= factor * M[col][j]
     return [M[i][n] for i in range(n)]
-
 
 def fit_ridge_centered(X, y, lam):
     n = len(X)
@@ -92,21 +86,17 @@ def fit_ridge_centered(X, y, lam):
     w = solve_linear(XTX, XTy)
     return w, y_mean
 
-
 def predict(X, w, y_mean):
     return [y_mean + sum(row[j] * w[j] for j in range(len(w))) for row in X]
-
 
 def rmse(y_true, y_pred):
     return math.sqrt(sum((a - b) ** 2 for a, b in zip(y_true, y_pred)) / len(y_true))
 
-
 def log_grid(start_exp, end_exp, count):
     return [10.0 ** (start_exp + (end_exp - start_exp) * i / (count - 1)) for i in range(count)]
 
-
 def main():
-    X, y, _ = load_concrete_csv("Concrete_Data.csv")
+    X, y, _ = load_concrete_csv("concrete_data.csv")
     (X_tr, y_tr), (X_va, y_va), (X_te, y_te) = split_data(X, y, seed=42)
 
     means, stds = fit_standardizer(X_tr)
