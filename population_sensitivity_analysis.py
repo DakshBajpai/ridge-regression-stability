@@ -1,9 +1,6 @@
-"""Task 3 (Person 3): Two-population prediction sensitivity & model disagreement."""
 import numpy as np
 import matplotlib.pyplot as plt
-from task1_setup import (
-    A_train, b_train, A_test, PERTURBATIONS, LAMBDAS, N_TEST, fit_path, fit_ridge
-)
+from synthetic_data_setup import (A_train, b_train, A_test, PERTURBATIONS, LAMBDAS, N_TEST, fit_path, fit_ridge)
 
 # 1. Second test population: independent sensors with the same marginal scale N(0, 1)
 rng_ind = np.random.default_rng(103)
