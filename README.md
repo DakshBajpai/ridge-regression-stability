@@ -1,39 +1,107 @@
 # Coefficient Stability in Ridge Regression
 
-A computational study of coefficient and prediction stability in linear regression, with a focus on ill-conditioned systems, multicollinearity, and the effect of regularisation.
+A computational study of coefficient and prediction sensitivity in Ordinary Least Squares (OLS) and Ridge Regression, focusing on ill-conditioned systems, correlated features, and the effect of regularisation on model stability.
 
 ## Overview
 
-Ordinary Least Squares (OLS) regression can become highly sensitive to small changes in the training data when features are strongly correlated. Ridge regression addresses this issue by introducing an L2 regularisation penalty, which can improve the stability of estimated coefficients.
+This project investigates how small perturbations in training data affect regression coefficients and predictions. It explores the stability of OLS and Ridge Regression through synthetic experiments and an application to the UCI Concrete Compressive Strength dataset.
 
-This project investigates how ridge regularisation affects coefficient stability and prediction sensitivity under different data conditions.
+The main objective is to understand whether regularisation can reduce coefficient sensitivity and how this behaviour relates to prediction stability across different data populations.
 
 ## Objectives
 
-- Study coefficient instability in ill-conditioned linear systems.
-- Compare OLS and Ridge regression under perturbations in the response variable.
-- Examine the relationship between regularisation strength and coefficient sensitivity.
-- Compare prediction sensitivity across correlated and independent feature populations.
-- Evaluate Ridge regression on the UCI Concrete Compressive Strength dataset.
+- Study coefficient instability in ill-conditioned regression problems.
+- Compare OLS and Ridge Regression under response perturbations.
+- Analyse coefficient and prediction sensitivity as regularisation strength changes.
+- Examine prediction stability across correlated and independent feature populations.
+- Evaluate Ridge Regression on a real-world dataset.
 
-## Experiments
+## Methodology and Experiments
 
-### 1. Synthetic Data Setup and Ridge Traces
-Constructs synthetic datasets with correlated features and examines coefficient paths across different regularisation strengths.
+### Task 1: Synthetic Data Generation and Ridge Traces
 
-### 2. Coefficient and Prediction Sensitivity
-Studies the effect of perturbations in the training response on estimated coefficients and predictions. Compares OLS and Ridge regression across a range of regularisation parameters.
+A synthetic regression dataset with highly correlated features is generated to study the behaviour of regression coefficients under different regularisation strengths.
 
-### 3. Sensitivity Across Different Populations
-Investigates prediction sensitivity on correlated and independent test populations to understand how data structure influences model behaviour.
+- Generate training and test datasets with controlled noise.
+- Introduce perturbations into the response variable.
+- Calculate coefficient estimates using OLS and Ridge Regression.
+- Use Singular Value Decomposition (SVD) for the Ridge Regression implementation.
+- Plot coefficient paths across a range of regularisation parameters.
 
-### 4. Real-World Dataset Analysis
-Applies Ridge regression to the UCI Concrete Compressive Strength dataset. Uses training-only standardisation, validation-based regularisation selection, and a separate test set to evaluate model performance and sensitivity.
+**Visualisation:**
 
-## Repository Structure
+![Ridge Coefficient Traces](ridge_trace.png)
+
+### Task 2: Coefficient and Prediction Sensitivity
+
+This experiment studies how perturbations in the response variable affect estimated coefficients and model predictions.
+
+- Generate multiple perturbed versions of the response variable.
+- Calculate coefficient sensitivity across different values of lambda.
+- Analyse prediction sensitivity on a correlated test population.
+- Compare the stability of OLS and Ridge Regression.
+- Examine the 5th–95th percentile ranges of perturbed coefficient estimates.
+
+**Visualisation:**
+
+![Sensitivity Curves](sensitivity_curves.png)
+
+### Task 3: Sensitivity Across Different Populations
+
+This experiment investigates whether prediction stability observed on correlated data remains consistent when evaluated on an independent-feature population.
+
+- Compare prediction sensitivity on correlated and independent test populations.
+- Examine how feature correlation influences prediction stability.
+- Analyse the disagreement between OLS and Ridge Regression across different populations.
+
+**Visualisation:**
+
+![Two Population Sensitivity](two_population_sensitivity.png)
+
+### Task 4: Ridge Regression on the Concrete Dataset
+
+Ridge Regression is applied to the UCI Concrete Compressive Strength dataset to evaluate its performance and sensitivity on real-world data.
+
+**Experimental Setup:**
+
+- Dataset: UCI Concrete Compressive Strength.
+- Training, validation and test split: 60%, 20% and 20%.
+- Random seed: 42.
+- Feature standardisation using training-set statistics only.
+- Unpenalised intercept in Ridge Regression.
+- Regularisation parameter selected using validation RMSE.
+- Sensitivity analysis performed using 100 response perturbations.
+
+**Model Performance:**
+
+| Metric | OLS | Best Ridge |
+|---|---:|---:|
+| Validation RMSE | 10.5634 | 10.5433 |
+| Test RMSE | 10.9332 | 10.9395 |
+
+Optimal regularisation parameter:
+
+`lambda* = 6.30957`
+
+**Sensitivity Analysis:**
+
+| Lambda | RMS Coefficient Change | RMS Validation Prediction Change |
+|---:|---:|---:|
+| 0 | 0.2187 | 0.0994 |
+| 0.01 | 0.2187 | 0.0994 |
+| 0.1 | 0.2179 | 0.0993 |
+| 1 | 0.2106 | 0.0987 |
+| 10 | 0.1636 | 0.0944 |
+| 6.31 | 0.1786 | 0.0958 |
+| 100 | 0.0840 | 0.0803 |
+| 1000 | 0.0317 | 0.0491 |
+
+The results show that increasing regularisation generally reduces both coefficient and prediction sensitivity. However, lower sensitivity does not necessarily guarantee better test-set performance.
+
+## Project Structure
 
 ```text
-coefficient-stability-in-ridge-regression/
+ridge-regression-stability/
 │
 ├── synthetic_data_setup.py
 ├── coefficient_prediction_sensitivity.py
@@ -43,39 +111,73 @@ coefficient-stability-in-ridge-regression/
 ├── concrete_data.csv
 ├── coefficient_sensitivity_summary.pdf
 │
-├── ridge_coefficient_traces.png
-├── coefficient_prediction_sensitivity.png
-├── concrete_dataset_results.png
+├── ridge_trace.png
+├── sensitivity_curves.png
+├── two_population_sensitivity.png
 │
 ├── requirements.txt
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-## Requirements
+The file `team_data.npz` is generated by Task 1 and is used by the subsequent synthetic experiments.
 
-- Python 3
-- NumPy
-- Matplotlib
+## Installation and Requirements
 
-Install the required dependencies:
+Python 3 is required.
+
+Install the required libraries:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+The dependencies are:
+
+- NumPy
+- Matplotlib
+
 ## How to Run
 
-Run the experiments in the following order:
+Run the scripts in the following order from the project directory:
+
+**Task 1:**
 
 ```bash
 python synthetic_data_setup.py
+```
+
+**Task 2:**
+
+```bash
 python coefficient_prediction_sensitivity.py
+```
+
+**Task 3:**
+
+```bash
 python population_sensitivity_analysis.py
+```
+
+**Task 4:**
+
+```bash
 python concrete_ridge_analysis.py
 ```
 
-## Tools and Technologies
+Tasks 2 and 3 use the synthetic data generated by Task 1.
+
+Task 4 uses `concrete_data.csv` directly and can also be run independently.
+
+## Key Findings
+
+- OLS coefficients can be sensitive to perturbations in ill-conditioned regression settings.
+- Ridge regularisation reduces coefficient sensitivity by shrinking coefficient estimates.
+- Prediction stability depends on the population on which the model is evaluated.
+- Models that behave similarly on correlated data may disagree when evaluated on independent-feature populations.
+- On the Concrete dataset, Ridge achieves slightly better validation RMSE than OLS, while their test RMSE values remain very close.
+- Increasing regularisation generally improves sensitivity measures, but does not necessarily improve predictive accuracy.
+
+## Technologies Used
 
 - Python
 - NumPy
@@ -85,21 +187,9 @@ python concrete_ridge_analysis.py
 - Ridge Regression
 - Sensitivity Analysis
 
-## Key Concepts
+## Author
 
-- Ordinary Least Squares (OLS)
-- L2 Regularisation
-- Multicollinearity
-- Ill-conditioned Systems
-- Coefficient Stability
-- Prediction Sensitivity
-- Model Validation
+**Daksh Bajpai**
 
-## Status
-
-Project work and computational analysis.
-
----
-
-**Author:** Daksh Bajpai  
-**Institution:** Indian Institute of Technology Delhi
+B.Tech, Mathematics and Computing  
+Indian Institute of Technology Delhi
